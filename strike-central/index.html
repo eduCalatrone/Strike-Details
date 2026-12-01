@@ -356,12 +356,6 @@ footer img.f-logo{width:120px;opacity:.9;margin-bottom:.9rem}
           <div class="err" id="err-whatsapp">Informe um WhatsApp com DDD.</div>
         </div>
 
-        <div class="field">
-          <label for="email">E-mail</label>
-          <input id="email" type="email" autocomplete="email" placeholder="opcional">
-          <div class="err" id="err-email">Esse e-mail parece incompleto.</div>
-        </div>
-
         <div class="field row">
           <div>
             <label for="uf">Estado <b>*</b></label>
@@ -404,7 +398,6 @@ footer img.f-logo{width:120px;opacity:.9;margin-bottom:.9rem}
             <option>Vitrificação de pintura</option>
             <option>Polimento técnico</option>
             <option>Higienização interna</option>
-            <option>Proteção de vidros</option>
             <option>Outro</option>
           </select>
         </div>
@@ -583,7 +576,7 @@ $('zap').href = `https://wa.me/${CFG.WHATSAPP_MATRIZ}`;
 
 /* --- validação --- */
 const mark = (id, ok) => { $('err-' + id).classList.toggle('on', !ok); return ok; };
-['nome','email','cidade'].forEach(id => $(id).addEventListener('input', () => {
+['nome','cidade'].forEach(id => $(id).addEventListener('input', () => {
   $('err-' + (id === 'cidade' ? 'local' : id)).classList.remove('on');
 }));
 $('consent').addEventListener('change', () => $('err-consent').classList.remove('on'));
@@ -596,14 +589,12 @@ $('form').addEventListener('submit', async e => {
   const nome   = $('nome').value.trim();
   const zapChk = checaZap(true);
   const zap    = T.paraSalvar(PAIS, zapChk.d);
-  const email  = $('email').value.trim();
   const uf     = selUf.value;
   const cidade = inpCidade.value.trim();
 
   let ok = true;
   ok = mark('nome', nome.length >= 3 && nome.includes(' ')) && ok;
   ok = !zapChk.erro && ok;
-  ok = mark('email', !email || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) && ok;
   ok = mark('local', !!uf && cidade.length >= 2) && ok;
   ok = mark('consent', $('consent').checked) && ok;
   if (!ok) { document.querySelector('.err.on').scrollIntoView({block:'center', behavior:'smooth'}); return; }
@@ -612,7 +603,7 @@ $('form').addEventListener('submit', async e => {
   btn.disabled = true; btn.textContent = 'Enviando…'; erro.classList.remove('on');
 
   const { error } = await sb.from('leads').insert({
-    nome, whatsapp: zap, email: email || null, uf, cidade,
+    nome, whatsapp: zap, email: null, uf, cidade,
     endereco: $('endereco').value.trim() || null,
     veiculo: $('veiculo').value.trim() || null,
     placa: $('placa').value.trim().toUpperCase() || null,
