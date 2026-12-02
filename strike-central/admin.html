@@ -261,7 +261,48 @@ main{max-width:1180px;margin:0 auto;padding:1.3rem var(--pad) 4rem}
 .hist-item{padding:.5rem 0;border-bottom:1px solid var(--line-2);font-size:.78rem;color:var(--txt-2)}
 .hist-item b{color:var(--txt);font-weight:600}
 
+/* ================= RELATÓRIO ================= */
+.tabs{overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{white-space:nowrap}
+.periodos{display:flex;gap:.35rem;margin-bottom:1rem;flex-wrap:wrap}
+.periodos button{
+  background:var(--bg-2);color:var(--txt-2);border:1px solid var(--line-2);border-radius:100px;cursor:pointer;
+  padding:.4rem .9rem;font-family:var(--f-cond);font-weight:700;font-size:.78rem;letter-spacing:.8px;text-transform:uppercase;
+}
+.periodos button.on{color:#050505;background:#e6e7e9;border-color:transparent}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.5rem;margin-bottom:1rem}
+.kpi{background:var(--bg-2);border:1px solid var(--line-2);border-radius:12px;padding:.75rem .85rem}
+.kpi span{display:block;font-size:.66rem;letter-spacing:.8px;text-transform:uppercase;color:var(--txt-2)}
+.kpi b{display:block;font-family:var(--f-title);font-size:1.55rem;font-weight:700;line-height:1.15;margin-top:.2rem;color:var(--txt)}
+.kpi small{display:block;font-size:.72rem;color:var(--txt-2)}
+.kpi small.up{color:var(--success-hi)} .kpi small.down{color:#e8908f}
+.grafs{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.graf{background:var(--bg-2);border:1px solid var(--line-2);border-radius:12px;padding:.85rem .9rem .7rem;min-width:0}
+.graf.full{grid-column:1/-1}
+.graf h3{font-size:.86rem;color:var(--txt);margin-bottom:.6rem}
+.graf svg{display:block;width:100%;overflow:visible}
+.graf svg text{font-family:var(--f-body);font-size:10px;fill:var(--txt-3)}
+.graf svg text.lbl{fill:var(--gray-1);font-weight:600}
+.graf .barra{fill:var(--gray-2)}
+.graf .barra.pico{fill:#f4f4f2}
+.graf .alvo{fill:transparent;cursor:crosshair}
+.graf .alvo:hover + .barra,.graf .barra.ativa{fill:#fff}
+.hbar{display:grid;grid-template-columns:minmax(70px,34%) 1fr;align-items:center;gap:.6rem;font-size:.78rem;padding:.22rem 0}
+.hbar > span{color:var(--gray-1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hbar div{display:flex;align-items:center;gap:.45rem;min-width:0}
+.hbar em{flex:1;min-width:0}
+.hbar i{display:block;height:10px;border-radius:0 4px 4px 0;background:var(--gray-2);min-width:2px}
+.hbar b{flex:0 0 auto;white-space:nowrap;font-weight:600;font-size:.74rem;color:var(--gray-1);font-variant-numeric:tabular-nums}
+.graf svg text.halo{paint-order:stroke;stroke:var(--bg-2);stroke-width:4px;stroke-linejoin:round;fill:var(--gray-1)}
+.dica{position:fixed;z-index:60;pointer-events:none;background:#232326;border:1px solid var(--line);border-radius:10px;
+  padding:.45rem .65rem;font-size:.76rem;color:var(--txt);box-shadow:0 8px 24px rgba(0,0,0,.45);display:none;white-space:nowrap}
+.dica b{font-weight:600}
+.dica small{display:block;color:var(--txt-2);font-size:.7rem}
+
 @media (max-width:560px){
+  .grafs{grid-template-columns:1fr}
+  .kpis{grid-template-columns:1fr 1fr}
   .lead{grid-template-columns:auto 1fr auto}
   .uf-badge{grid-row:1/4}
   .lead .right{grid-column:2;grid-row:auto;flex-direction:row;align-items:center;justify-content:space-between;margin:.3rem 0 0}
@@ -308,6 +349,7 @@ main{max-width:1180px;margin:0 auto;padding:1.3rem var(--pad) 4rem}
     </div>
     <div class="tabs">
       <button class="tab on" data-tab="clientes">Clientes<i id="nLeads"></i></button>
+      <button class="tab" data-tab="relatorio">Relatório</button>
       <button class="tab" data-tab="autorizados">Autorizados<i id="nAuts"></i></button>
       <button class="tab" data-tab="lixeira">Lixeira<i id="nLixo"></i></button>
     </div>
@@ -328,6 +370,23 @@ main{max-width:1180px;margin:0 auto;padding:1.3rem var(--pad) 4rem}
     <section id="tab-autorizados" style="display:none">
       <div class="filters"><button class="btn btn-primary btn-sm" id="btnNovoAut">Adicionar autorizado</button></div>
       <div class="list" id="listaAut"></div>
+    </section>
+
+    <section id="tab-relatorio" style="display:none">
+      <div class="periodos" id="periodos">
+        <button data-dias="7">7 dias</button>
+        <button data-dias="30" class="on">30 dias</button>
+        <button data-dias="90">90 dias</button>
+        <button data-dias="0">Tudo</button>
+      </div>
+      <div class="kpis" id="kpis"></div>
+      <div class="grafs">
+        <div class="graf full"><h3 id="gDiaTit">Cadastros por dia</h3><div id="gDia"></div></div>
+        <div class="graf"><h3>Por horário</h3><div id="gHora"></div></div>
+        <div class="graf"><h3>Por dia da semana</h3><div id="gSemana"></div></div>
+        <div class="graf"><h3>Origem</h3><div id="gOrigem"></div></div>
+        <div class="graf"><h3>Estados</h3><div id="gUf"></div></div>
+      </div>
     </section>
 
     <section id="tab-lixeira" style="display:none">
@@ -492,9 +551,8 @@ sb.auth.getSession().then(({ data }) => { if (data.session) abrirApp(); });
 /* ================= ABAS ================= */
 document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
-  $('tab-clientes').style.display    = t.dataset.tab === 'clientes' ? '' : 'none';
-  $('tab-autorizados').style.display = t.dataset.tab === 'autorizados' ? '' : 'none';
-  $('tab-lixeira').style.display     = t.dataset.tab === 'lixeira' ? '' : 'none';
+  ['clientes','relatorio','autorizados','lixeira'].forEach(n => $('tab-' + n).style.display = t.dataset.tab === n ? '' : 'none');
+  if (t.dataset.tab === 'relatorio') renderRelatorio();
 }));
 
 /* ================= DADOS ================= */
@@ -528,6 +586,7 @@ async function carregarLeads() {
   } catch (e) { return console.error(e); }
   marcarDuplicados();
   renderLeads();
+  if ($('tab-relatorio').style.display !== 'none') renderRelatorio();
 }
 
 /* ================= DUPLICADOS ================= */
@@ -862,6 +921,160 @@ function zapAutorizado(v) {
   if (d.length === 10 || d.length === 11) d = '55' + d;
   return d;
 }
+
+/* ================= RELATÓRIO ================= */
+let PERIODO = 30;
+const DIAS_SEM = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const dm = d => d.toLocaleDateString('pt-BR', { day:'2-digit', month:'2-digit' });
+const num = (v, casas = 0) => Number(v).toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
+const dia0 = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+
+$('periodos').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  PERIODO = +b.dataset.dias;
+  $('periodos').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  renderRelatorio();
+});
+let tResize = null;
+addEventListener('resize', () => { clearTimeout(tResize); tResize = setTimeout(() => $('tab-relatorio').style.display !== 'none' && renderRelatorio(), 200); });
+
+function origemNome(o) {
+  o = String(o || '').toLowerCase();
+  if (!o || o === 'direto') return 'Direto';
+  if (o.includes('instagram')) return 'Instagram';
+  if (o.includes('facebook') || o === 'fb') return 'Facebook';
+  if (o.includes('google')) return 'Google';
+  if (o.includes('whatsapp') || o.includes('wa.me')) return 'WhatsApp';
+  if (o.includes('strike-details') || o.includes('strikedetail')) return 'Site';
+  return o;
+}
+
+function renderRelatorio() {
+  const hoje = dia0(new Date());
+  const datas = LEADS.map(l => new Date(l.created_at));
+  const primeiro = datas.length ? dia0(new Date(Math.min(...datas))) : hoje;
+  const inicio = PERIODO ? new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - PERIODO + 1) : primeiro;
+  const nDias = Math.round((hoje - inicio) / 864e5) + 1;
+  const lista = LEADS.filter(l => new Date(l.created_at) >= inicio);
+
+  /* ---- por dia (ou por semana, quando o período passa de 120 dias) ---- */
+  const semanal = nDias > 120;
+  const passo = semanal ? 7 : 1;
+  const nB = Math.ceil(nDias / passo);
+  const buckets = Array.from({ length: nB }, (_, i) => ({ ini: new Date(inicio.getFullYear(), inicio.getMonth(), inicio.getDate() + i * passo), v: 0 }));
+  const porDia = new Map();
+  lista.forEach(l => {
+    const d = dia0(new Date(l.created_at));
+    const i = Math.round((d - inicio) / 864e5);
+    buckets[Math.floor(i / passo)].v++;
+    porDia.set(+d, (porDia.get(+d) || 0) + 1);
+  });
+
+  /* ---- números ---- */
+  let delta = '';
+  if (PERIODO) {
+    const antIni = new Date(inicio.getFullYear(), inicio.getMonth(), inicio.getDate() - PERIODO);
+    const nAnt = LEADS.filter(l => { const d = new Date(l.created_at); return d >= antIni && d < inicio; }).length;
+    if (nAnt && primeiro <= antIni) {
+      const p = Math.round((lista.length - nAnt) / nAnt * 100);
+      delta = `<small class="${p >= 0 ? 'up' : 'down'}">${p >= 0 ? '▲' : '▼'} ${Math.abs(p)}% vs ${PERIODO} dias anteriores</small>`;
+    }
+  }
+  let melhor = null;
+  porDia.forEach((v, k) => { if (!melhor || v > melhor.v) melhor = { v, d: new Date(k) }; });
+  const fecharam = lista.filter(l => l.status === 'convertido').length;
+  $('kpis').innerHTML = `
+    <div class="kpi"><span>Cadastros</span><b>${num(lista.length)}</b>${delta}</div>
+    <div class="kpi"><span>Média por dia</span><b>${num(lista.length / nDias, 1)}</b></div>
+    <div class="kpi"><span>Melhor dia</span><b>${melhor ? num(melhor.v) : '0'}</b>${melhor ? `<small>${dm(melhor.d)} · ${DIAS_SEM[melhor.d.getDay()].toLowerCase()}</small>` : ''}</div>
+    <div class="kpi"><span>Fecharam</span><b>${num(fecharam)}</b>${lista.length ? `<small>${num(fecharam / lista.length * 100, 1)}% dos cadastros</small>` : ''}</div>`;
+
+  /* ---- gráficos ---- */
+  $('gDiaTit').textContent = semanal ? 'Cadastros por semana' : 'Cadastros por dia';
+  const cada = Math.max(1, Math.ceil(nB / 6));
+  colunas($('gDia'), buckets.map((b, i) => ({
+    v: b.v,
+    t: semanal ? `Semana de ${dm(b.ini)}` : `${DIAS_SEM[b.ini.getDay()]}, ${dm(b.ini)}`,
+    x: (nB - 1 - i) % cada === 0 ? dm(b.ini) : null
+  })), { altura: 190, media: lista.length / nB, nome: semanal ? 'Cadastros por semana' : 'Cadastros por dia' });
+
+  const horas = Array(24).fill(0), sem = Array(7).fill(0);
+  lista.forEach(l => { const d = new Date(l.created_at); horas[d.getHours()]++; sem[d.getDay()]++; });
+  colunas($('gHora'), horas.map((v, h) => ({ v, t: `${h}h às ${(h + 1) % 24}h`, x: h % 3 === 0 ? h + 'h' : null })), { nome: 'Cadastros por horário' });
+  colunas($('gSemana'), sem.map((v, d) => ({ v, t: DIAS_SEM[d], x: DIAS_SEM[d].slice(0, 3) })), { nome: 'Cadastros por dia da semana' });
+
+  const conta = f => { const m = new Map(); lista.forEach(l => { const k = f(l); m.set(k, (m.get(k) || 0) + 1); }); return [...m]; };
+  barrasH($('gOrigem'), conta(l => origemNome(l.origem)), lista.length);
+  barrasH($('gUf'), conta(l => UF_NOME[l.uf] || l.uf), lista.length);
+}
+
+/* escala do eixo: passo redondo (1, 2, 5 × 10ⁿ), no máximo 4 linhas */
+function escala(max) {
+  const base = 10 ** Math.floor(Math.log10(Math.max(1, max)));
+  const passo = [0.1, 0.2, 0.25, 0.5, 1, 2, 2.5, 5, 10].map(f => Math.round(f * base * 100) / 100).find(p => p >= 1 && Number.isInteger(p) && Math.ceil(max / p) <= 4) || base * 10;
+  const topo = passo * Math.ceil(Math.max(1, max) / passo);
+  return { topo, passos: Array.from({ length: topo / passo + 1 }, (_, i) => i * passo) };
+}
+
+/* colunas em SVG: pico rotulado, linha de média opcional, dica ao passar o dedo/mouse */
+function colunas(el, itens, o = {}) {
+  if (!itens.some(i => i.v)) { el.innerHTML = '<div class="empty" style="padding:2rem 0">Sem cadastros no período</div>'; return; }
+  const W = Math.max(240, el.clientWidth), H = o.altura || 160;
+  const m = { l: 26, r: 4, t: 18, b: 20 };
+  const max = Math.max(...itens.map(i => i.v));
+  const { topo, passos } = escala(max);
+  const pw = W - m.l - m.r, ph = H - m.t - m.b, slot = pw / itens.length;
+  const bw = Math.max(1, Math.min(24, slot - (slot > 6 ? 2 : 1)));
+  const y = v => m.t + ph - v / topo * ph, base = m.t + ph;
+  const pico = itens.findIndex(i => i.v === max);
+  let s = passos.map(p => `<line x1="${m.l}" x2="${W - m.r}" y1="${y(p)}" y2="${y(p)}" stroke="rgba(255,255,255,${p ? .07 : .16})"/>
+    <text x="${m.l - 6}" y="${y(p) + 3.5}" text-anchor="end">${p}</text>`).join('');
+  itens.forEach((it, i) => {
+    if (!it.v) return;
+    const x = m.l + i * slot + (slot - bw) / 2, yt = y(it.v), r = Math.min(4, bw / 2, base - yt);
+    s += `<path class="barra${i === pico ? ' pico' : ''}" data-i="${i}" d="M${x},${base}V${yt + r}Q${x},${yt} ${x + r},${yt}H${x + bw - r}Q${x + bw},${yt} ${x + bw},${yt + r}V${base}Z"/>`;
+  });
+  if (o.media) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(o.media)}" y2="${y(o.media)}" stroke="rgba(255,255,255,.4)"/>
+    <text x="${W - m.r}" y="${y(o.media) - 4}" text-anchor="end" class="halo">média ${num(o.media, 1)}</text>`;
+  s += `<text class="lbl" x="${m.l + pico * slot + slot / 2}" y="${y(max) - 5}" text-anchor="middle">${max}</text>`;
+  itens.forEach((it, i) => { if (it.x != null) s += `<text x="${m.l + i * slot + slot / 2}" y="${H - 4}" text-anchor="middle">${esc(it.x)}</text>`; });
+  s += itens.map((_, i) => `<rect class="alvo" data-i="${i}" x="${m.l + i * slot}" y="${m.t}" width="${slot}" height="${ph}"/>`).join('');
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${esc(o.nome || '')}">${s}</svg>`;
+
+  const barras = el.querySelectorAll('.barra');
+  const mostra = e => {
+    const i = +e.target.dataset.i, it = itens[i];
+    barras.forEach(b => b.classList.toggle('ativa', +b.dataset.i === i));
+    dica(e, `<b>${esc(it.t)}</b><small>${it.v} cadastro${it.v === 1 ? '' : 's'}</small>`);
+  };
+  el.querySelectorAll('.alvo').forEach(r => {
+    r.addEventListener('pointermove', mostra);
+    r.addEventListener('pointerdown', mostra);
+    r.addEventListener('pointerleave', () => { barras.forEach(b => b.classList.remove('ativa')); dica(null); });
+  });
+}
+
+/* barras horizontais: maiores primeiro, até 6 + "Outros" */
+function barrasH(el, pares, total) {
+  if (!total) { el.innerHTML = '<div class="empty" style="padding:2rem 0">Sem cadastros no período</div>'; return; }
+  pares.sort((a, b) => b[1] - a[1]);
+  if (pares.length > 7) pares = [...pares.slice(0, 6), ['Outros', pares.slice(6).reduce((s, p) => s + p[1], 0)]];
+  const max = Math.max(...pares.map(p => p[1]));
+  el.innerHTML = pares.map(([k, v]) => `
+    <div class="hbar"><span title="${esc(k)}">${esc(k)}</span>
+      <div><em><i style="width:${v / max * 100}%"></i></em><b>${v} · ${num(v / total * 100)}%</b></div></div>`).join('');
+}
+
+function dica(e, html) {
+  let d = $('dica');
+  if (!d) { d = Object.assign(document.createElement('div'), { id: 'dica', className: 'dica' }); document.body.append(d); }
+  if (!e) { d.style.display = 'none'; return; }
+  d.innerHTML = html; d.style.display = 'block';
+  const r = d.getBoundingClientRect();
+  d.style.left = Math.min(innerWidth - r.width - 8, Math.max(8, e.clientX - r.width / 2)) + 'px';
+  d.style.top = Math.max(8, e.clientY - r.height - 14) + 'px';
+}
+document.addEventListener('scroll', () => dica(null), { passive: true });
 
 /* ================= CSV ================= */
 $('btnCsv').addEventListener('click', () => {
