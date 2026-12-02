@@ -212,6 +212,20 @@ main{max-width:1180px;margin:0 auto;padding:1.3rem var(--pad) 4rem}
 .p-encaminhado{background:rgba(91,143,196,.14);color:var(--blue);border-color:rgba(91,143,196,.35)}
 .p-convertido{background:var(--success-dim);color:var(--success-hi);border-color:rgba(63,138,92,.5)}
 .p-perdido{background:rgba(255,255,255,.05);color:var(--txt-2);border-color:var(--line-2)}
+.p-dup{background:rgba(224,82,82,.1);color:#e8908f;border-color:rgba(224,82,82,.35)}
+
+/* duplicados (ficha) */
+.dupbox{border:1px solid rgba(224,82,82,.35);background:rgba(224,82,82,.06);border-radius:12px;padding:.7rem .9rem;margin-bottom:1.1rem}
+.dupbox span{display:block;font-family:var(--f-cond);font-weight:700;font-size:.68rem;letter-spacing:.8px;text-transform:uppercase;color:#e8908f;margin-bottom:.35rem}
+.dup-row{display:flex;align-items:center;gap:.6rem;padding:.35rem 0;font-size:.82rem}
+.dup-row div{flex:1;min-width:0}
+.dup-row small{display:block;color:var(--txt-2);font-size:.72rem}
+.dup-row .btn{min-height:34px;font-size:.74rem;padding:.3rem .7rem;flex:0 0 auto}
+
+/* lixeira */
+.lixo .btns{grid-column:3;grid-row:1/3;display:flex;gap:.4rem;margin-left:.6rem}
+.lixo .btns .btn{min-height:36px;font-size:.74rem;padding:.3rem .7rem}
+.lixo{cursor:default}
 
 .empty{text-align:center;padding:3.2rem 1.2rem;color:var(--txt-2);font-size:.85rem}
 .empty b{display:block;font-family:var(--f-cond);text-transform:uppercase;letter-spacing:.8px;font-size:1rem;color:var(--txt);margin-bottom:.5rem}
@@ -258,6 +272,7 @@ main{max-width:1180px;margin:0 auto;padding:1.3rem var(--pad) 4rem}
   .filters .inp,.filters select.inp{min-width:0;width:100%}
   .filters #fBusca,.filters #btnCsv{grid-column:1/-1}
   .filters > :only-child{grid-column:1/-1}
+  .lixo .btns{grid-column:2/-1;grid-row:auto;margin:.45rem 0 0}
 }
 </style>
 </head>
@@ -266,7 +281,7 @@ main{max-width:1180px;margin:0 auto;padding:1.3rem var(--pad) 4rem}
 <!-- ================= LOGIN ================= -->
 <section id="login">
   <div class="box plate">
-    <img class="logo" src="/logo.png" alt="Strike Estética Automotiva">
+    <img class="logo" src="/logo.png" alt="Strike Details Estética Automotiva">
     <div style="text-align:center"><span class="eyebrow">Área restrita</span></div>
     <h1 class="metal">Banco de Dados</h1>
     <p class="sub">Acesso exclusivo da matriz</p>
@@ -287,13 +302,14 @@ main{max-width:1180px;margin:0 auto;padding:1.3rem var(--pad) 4rem}
 <div id="app">
   <div class="top">
     <div class="top-in">
-      <img class="logo" src="/logo.png" alt="Strike Estética Automotiva">
+      <img class="logo" src="/logo.png" alt="Strike Details Estética Automotiva">
       <span class="who" id="who"></span>
       <button class="btn btn-sm" id="btnSair">Sair</button>
     </div>
     <div class="tabs">
       <button class="tab on" data-tab="clientes">Clientes<i id="nLeads"></i></button>
       <button class="tab" data-tab="autorizados">Autorizados<i id="nAuts"></i></button>
+      <button class="tab" data-tab="lixeira">Lixeira<i id="nLixo"></i></button>
     </div>
   </div>
 
@@ -313,6 +329,10 @@ main{max-width:1180px;margin:0 auto;padding:1.3rem var(--pad) 4rem}
       <div class="filters"><button class="btn btn-primary btn-sm" id="btnNovoAut">Adicionar autorizado</button></div>
       <div class="list" id="listaAut"></div>
     </section>
+
+    <section id="tab-lixeira" style="display:none">
+      <div class="list" id="listaLixo"></div>
+    </section>
   </main>
 </div>
 
@@ -329,6 +349,7 @@ main{max-width:1180px;margin:0 auto;padding:1.3rem var(--pad) 4rem}
   </div>
   <div class="dr-body">
     <div class="zapbox" id="drZap"></div>
+    <div class="dupbox" id="drDup" style="display:none"></div>
     <dl class="dl" id="drDados"></dl>
 
     <div class="acts">
@@ -383,7 +404,7 @@ main{max-width:1180px;margin:0 auto;padding:1.3rem var(--pad) 4rem}
   <div class="dr-body">
     <div class="mb"><label for="daNome">Responsável</label><input class="inp" id="daNome"></div>
     <div class="mb"><label for="daEmpresa">Oficina</label><input class="inp" id="daEmpresa"></div>
-    <div class="mb"><label for="daZap">WhatsApp · só números com 55</label><input class="inp" id="daZap" inputmode="numeric" placeholder="5569999999999"></div>
+    <div class="mb"><label for="daZap">WhatsApp</label><input class="inp" id="daZap" inputmode="numeric" placeholder="(69) 99999-9999"></div>
     <div class="mb"><label for="daEmail">E-mail</label><input class="inp" id="daEmail" type="email"></div>
     <div class="mb" style="display:grid;grid-template-columns:88px 1fr;gap:.7rem">
       <div><label for="daUf">UF</label><select class="inp" id="daUf"></select></div>
@@ -423,7 +444,8 @@ const LABEL = { novo:'Novo', em_contato:'Em contato', encaminhado:'Encaminhado',
 /* Remove acentos para a busca: "rondonia" acha "Rondônia", "sao paulo" acha "São Paulo" */
 const norm = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
-let LEADS = [], AUTS = [], atual = null, autAtual = null, filtroStatus = '';
+let LEADS = [], AUTS = [], LIXO = { leads: [], auts: [] }, DUPS = new Map(), atual = null, autAtual = null, filtroStatus = '';
+let USER = null;
 
 /* ================= AUTENTICAÇÃO ================= */
 $('btnLogin').addEventListener('click', entrar);
@@ -441,13 +463,29 @@ $('btnSair').addEventListener('click', async () => { await sb.auth.signOut(); lo
 
 async function abrirApp() {
   const { data:{ user } } = await sb.auth.getUser();
-  if (!user) return;
+  if (!user || USER) return;
+  USER = user;
   $('login').style.display = 'none';
   $('app').style.display = 'block';
   $('who').textContent = user.email;
   UFS.forEach(uf => { $('fUf').add(new Option(`${uf} · ${UF_NOME[uf]}`, uf)); $('daUf').add(new Option(uf, uf)); });
   await carregarAutorizados();
   await carregarLeads();
+  carregarLixeira();
+  aoVivo();
+}
+
+/* Cadastros novos aparecem sozinhos (Realtime) e a lista se atualiza ao voltar para a aba */
+let tAoVivo = null;
+function recarregarLogo() {
+  clearTimeout(tAoVivo);
+  tAoVivo = setTimeout(async () => { await carregarLeads(); carregarLixeira(); }, 600);
+}
+function aoVivo() {
+  sb.channel('leads-painel')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'leads' }, recarregarLogo)
+    .subscribe();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') recarregarLogo(); });
 }
 sb.auth.getSession().then(({ data }) => { if (data.session) abrirApp(); });
 
@@ -456,11 +494,23 @@ document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () =>
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
   $('tab-clientes').style.display    = t.dataset.tab === 'clientes' ? '' : 'none';
   $('tab-autorizados').style.display = t.dataset.tab === 'autorizados' ? '' : 'none';
+  $('tab-lixeira').style.display     = t.dataset.tab === 'lixeira' ? '' : 'none';
 }));
 
 /* ================= DADOS ================= */
+/* O Supabase devolve no máximo 1000 linhas por consulta: busca em blocos até acabar. */
+async function buscarTodos(montar) {
+  const BLOCO = 1000, out = [];
+  for (let de = 0; ; de += BLOCO) {
+    const { data, error } = await montar().range(de, de + BLOCO - 1);
+    if (error) throw error;
+    out.push(...data);
+    if (data.length < BLOCO) return out;
+  }
+}
+
 async function carregarAutorizados() {
-  const { data, error } = await sb.from('autorizados').select('*').order('matriz', { ascending:false }).order('nome');
+  const { data, error } = await sb.from('autorizados').select('*').is('excluido_em', null).order('matriz', { ascending:false }).order('nome');
   if (error) return console.error(error);
   AUTS = data;
   const sel = $('fAut');
@@ -470,12 +520,30 @@ async function carregarAutorizados() {
 }
 
 async function carregarLeads() {
-  const { data, error } = await sb.from('leads')
-    .select('*, autorizado:autorizados(id,nome,empresa,cidade,uf,whatsapp)')
-    .order('created_at', { ascending:false });
-  if (error) return console.error(error);
-  LEADS = data;
+  try {
+    LEADS = await buscarTodos(() => sb.from('leads')
+      .select('*, autorizado:autorizados(id,nome,empresa,cidade,uf,whatsapp)')
+      .is('excluido_em', null)
+      .order('created_at', { ascending:false }).order('id'));
+  } catch (e) { return console.error(e); }
+  marcarDuplicados();
   renderLeads();
+}
+
+/* ================= DUPLICADOS ================= */
+/* Mesma chave do banco (privado.tel_chave): DDD + 8 últimos dígitos, pega com e sem o 9 extra. */
+function telChave(v) {
+  let d = String(v ?? '').replace(/\D/g, '');
+  if (d.startsWith('00')) return d.length >= 10 ? d : null;
+  d = d.replace(/^0+/, '');
+  if (d.length > 11 && d.startsWith('55')) d = d.slice(2);
+  return d.length === 10 || d.length === 11 ? d.slice(0, 2) + d.slice(-8) : null;
+}
+function marcarDuplicados() {
+  const grupos = new Map();
+  LEADS.forEach(l => { const k = telChave(l.whatsapp); if (k) grupos.set(k, [...(grupos.get(k) || []), l]); });
+  DUPS = new Map();
+  grupos.forEach(g => { if (g.length > 1) g.forEach(l => DUPS.set(l.id, g.filter(o => o.id !== l.id))); });
 }
 
 /* ================= LISTA DE LEADS ================= */
@@ -523,6 +591,7 @@ function renderLeads() {
       <h3>${esc(l.nome)}</h3>
       <div class="meta">${esc(l.cidade)} — ${esc(UF_NOME[l.uf]||l.uf)} <i>·</i> ${zapLista(l.whatsapp)}${l.autorizado ? ` <i>·</i> ${esc(l.autorizado.nome)}` : ''}</div>
       <div class="right">
+        ${DUPS.has(l.id) ? '<span class="pill p-dup">duplicado</span>' : ''}
         <span class="pill p-${esc(l.status)}">${esc(LABEL[l.status] || l.status)}</span>
         <span class="when">${quando(l.created_at)}</span>
       </div>
@@ -543,6 +612,15 @@ function abrirLead(id) {
   $('drZap').classList.toggle('bad', !z.ok);
   $('drZap').innerHTML = `<span>WhatsApp · contato principal${esc(daqui)}</span><b>${esc(z.texto)}</b>`
     + (z.ok ? '' : `<p>Número incompleto ou inválido (${z.digitos} dígitos).${z.comeca55 ? ' O cliente digitou com 55 na frente e o final foi cortado.' : ''} Confira por outro contato${l.email ? ' (e-mail)' : ''}.</p>`);
+
+  const dups = DUPS.get(l.id) || [];
+  $('drDup').style.display = dups.length ? '' : 'none';
+  $('drDup').innerHTML = dups.length ? '<span>Mesmo WhatsApp</span>' + dups.map(d => `
+    <div class="dup-row">
+      <div><b>${esc(d.nome)}</b><small>${data(d.created_at, true)} · ${esc(LABEL[d.status] || d.status)}</small></div>
+      <button class="btn" data-mesclar="${esc(d.id)}">Mesclar</button>
+    </div>`).join('') : '';
+  $('drDup').querySelectorAll('[data-mesclar]').forEach(b => b.addEventListener('click', () => mesclar(l, b)));
   $('drDados').innerHTML = linhas([
     ['E-mail', l.email],
     ['Cidade', `${l.cidade} — ${UF_NOME[l.uf] || l.uf} (${l.uf})`],
@@ -585,7 +663,7 @@ function atualizarZapAut() {
   if (!a || !a.whatsapp) { btn.style.opacity = .4; btn.removeAttribute('href'); btn.textContent = 'Enviar ao autorizado'; return; }
   const l = atual;
   const txt = [
-    '*Novo cliente Strike Estética Automotiva*', '',
+    '*Novo cliente Strike Details Estética Automotiva*', '',
     `Nome: ${l.nome}`,
     `WhatsApp: ${fone(l.whatsapp)}`,
     `Cidade: ${l.cidade} - ${UF_NOME[l.uf]||l.uf}`,
@@ -616,34 +694,99 @@ $('drSalvar').addEventListener('click', async () => {
   btn.disabled = true; btn.textContent = 'Salvando…'; msg.classList.remove('on');
 
   const novoAut = $('drAut').value || null;
+  const novoStatus = $('drStatus').value;
+  const novaNota = $('drNota').value.trim() || null;
   const mudouAut = novoAut !== (atual.autorizado_id || null);
+  const mudouStatus = novoStatus !== atual.status;
+  const mudouNota = novaNota !== (atual.nota_interna || null);
+
+  /* nada mudou: não grava nada */
+  if (!mudouAut && !mudouStatus && !mudouNota) { btn.disabled = false; btn.textContent = 'Salvar'; fechar(); return; }
 
   const { error } = await sb.from('leads').update({
-    autorizado_id: novoAut,
-    status: $('drStatus').value,
-    nota_interna: $('drNota').value.trim() || null
+    autorizado_id: novoAut, status: novoStatus, nota_interna: novaNota
   }).eq('id', atual.id);
 
   btn.disabled = false; btn.textContent = 'Salvar';
   if (error) { msg.textContent = 'Não deu para salvar: ' + error.message; msg.classList.add('on'); return; }
 
-  const { data:{ user } } = await sb.auth.getUser();
-  const nomeAut = AUTS.find(a => a.id === novoAut)?.nome;
-  await sb.from('historico').insert({
-    lead_id: atual.id, usuario_id: user.id,
-    acao: mudouAut ? (novoAut ? 'Encaminhado' : 'Encaminhamento removido') : 'Atualizado',
-    detalhe: [nomeAut ? `Autorizado: ${nomeAut}` : null, `Situação: ${LABEL[$('drStatus').value]}`].filter(Boolean).join(' · ')
-  });
+  /* histórico: só o que mudou, de → para */
+  const nomeAut = id => AUTS.find(a => a.id === id)?.nome || 'ninguém';
+  const detalhe = [
+    mudouStatus ? `Situação: ${LABEL[atual.status] || atual.status} → ${LABEL[novoStatus]}` : null,
+    mudouAut ? `Autorizado: ${atual.autorizado_id ? nomeAut(atual.autorizado_id) : 'ninguém'} → ${novoAut ? nomeAut(novoAut) : 'ninguém'}` : null,
+    mudouNota ? (novaNota ? 'Anotação alterada' : 'Anotação apagada') : null
+  ].filter(Boolean).join(' · ');
+  const acao = mudouAut ? (novoAut ? 'Encaminhado' : 'Encaminhamento removido')
+             : mudouStatus ? LABEL[novoStatus] : 'Anotação';
+  await sb.from('historico').insert({ lead_id: atual.id, usuario_id: USER.id, acao, detalhe });
 
   fechar(); await carregarLeads();
 });
 
 $('drExcluir').addEventListener('click', async () => {
-  if (!confirm(`Excluir o cadastro de ${atual.nome}? Isso não pode ser desfeito.`)) return;
-  const { error } = await sb.from('leads').delete().eq('id', atual.id);
+  if (!confirm(`Mover o cadastro de ${atual.nome} para a lixeira?`)) return;
+  const { error } = await sb.from('leads').update({ excluido_em: new Date().toISOString(), excluido_por: USER.id }).eq('id', atual.id);
   if (error) { $('drMsg').textContent = error.message; $('drMsg').classList.add('on'); return; }
-  fechar(); await carregarLeads();
+  await sb.from('historico').insert({ lead_id: atual.id, usuario_id: USER.id, acao: 'Lixeira', detalhe: 'Movido para a lixeira' });
+  fechar(); await carregarLeads(); carregarLixeira();
 });
+
+/* ================= MESCLAR ================= */
+/* Fica o cadastro mais recente; o banco completa os campos vazios com o outro,
+   junta o histórico e manda o outro para a lixeira (função leads_mesclar). */
+async function mesclar(l, btn) {
+  const outro = LEADS.find(x => x.id === btn.dataset.mesclar);
+  if (!outro || !confirm(`Juntar ${l.nome} (${data(l.created_at, true)}) com ${outro.nome} (${data(outro.created_at, true)})?`)) return;
+  btn.disabled = true; btn.textContent = 'Mesclando…';
+  const { data: fica, error } = await sb.rpc('leads_mesclar', { a: l.id, b: outro.id });
+  if (error) { btn.disabled = false; btn.textContent = 'Mesclar'; $('drMsg').textContent = error.message; $('drMsg').classList.add('on'); return; }
+  await carregarLeads(); carregarLixeira();
+  abrirLead(fica);
+}
+
+/* ================= LIXEIRA ================= */
+async function carregarLixeira() {
+  const [l, a] = await Promise.all([
+    buscarTodos(() => sb.from('leads').select('id,nome,cidade,uf,whatsapp,status,excluido_em').not('excluido_em', 'is', null).order('excluido_em', { ascending:false }).order('id')).catch(e => (console.error(e), [])),
+    sb.from('autorizados').select('id,nome,empresa,cidade,uf,excluido_em').not('excluido_em', 'is', null).order('excluido_em', { ascending:false })
+  ]);
+  LIXO = { leads: l, auts: a.data || [] };
+  renderLixeira();
+}
+
+function renderLixeira() {
+  const itens = [
+    ...LIXO.leads.map(x => ({ ...x, tipo: 'leads', sub: `${x.cidade} — ${UF_NOME[x.uf] || x.uf} · ${fone(x.whatsapp)}` })),
+    ...LIXO.auts.map(x => ({ ...x, tipo: 'autorizados', sub: `Autorizado · ${x.empresa ? x.empresa + ' · ' : ''}${x.cidade} — ${UF_NOME[x.uf] || x.uf}` }))
+  ].sort((p, q) => q.excluido_em.localeCompare(p.excluido_em));
+  $('nLixo').textContent = itens.length || '';
+  if (!itens.length) { $('listaLixo').innerHTML = '<div class="empty"><b>Lixeira vazia</b></div>'; return; }
+  $('listaLixo').innerHTML = itens.map(x => `
+    <article class="lead lixo">
+      <span class="uf-badge">${esc(x.uf)}</span>
+      <h3>${esc(x.nome)}</h3>
+      <div class="meta">${esc(x.sub)} <i>·</i> ${quando(x.excluido_em)}</div>
+      <div class="btns">
+        <button class="btn" data-restaurar="${esc(x.id)}" data-tipo="${x.tipo}">Restaurar</button>
+        <button class="btn btn-danger" data-apagar="${esc(x.id)}" data-tipo="${x.tipo}" data-nome="${esc(x.nome)}">Excluir de vez</button>
+      </div>
+    </article>`).join('');
+  $('listaLixo').querySelectorAll('[data-restaurar]').forEach(b => b.addEventListener('click', async () => {
+    b.disabled = true;
+    const { error } = await sb.from(b.dataset.tipo).update({ excluido_em: null, excluido_por: null }).eq('id', b.dataset.restaurar);
+    if (error) { b.disabled = false; return alert(error.message); }
+    if (b.dataset.tipo === 'leads') await sb.from('historico').insert({ lead_id: b.dataset.restaurar, usuario_id: USER.id, acao: 'Restaurado', detalhe: 'Voltou da lixeira' });
+    await Promise.all([carregarAutorizados(), carregarLeads()]); carregarLixeira();
+  }));
+  $('listaLixo').querySelectorAll('[data-apagar]').forEach(b => b.addEventListener('click', async () => {
+    if (!confirm(`Excluir ${b.dataset.nome} de vez? Isso não pode ser desfeito.`)) return;
+    b.disabled = true;
+    const { error } = await sb.from(b.dataset.tipo).delete().eq('id', b.dataset.apagar);
+    if (error) { b.disabled = false; return alert(error.message); }
+    carregarLixeira();
+  }));
+}
 
 async function carregarHistorico(leadId) {
   const { data: hs } = await sb.from('historico').select('*').eq('lead_id', leadId).order('created_at', { ascending:false }).limit(20);
@@ -691,7 +834,7 @@ $('daSalvar').addEventListener('click', async () => {
   const payload = {
     nome: $('daNome').value.trim(),
     empresa: $('daEmpresa').value.trim() || null,
-    whatsapp: $('daZap').value.replace(/\D/g,'') || null,
+    whatsapp: zapAutorizado($('daZap').value),
     email: $('daEmail').value.trim() || null,
     uf: $('daUf').value, cidade: $('daCidade').value.trim(),
     observacoes: $('daObs').value.trim() || null,
@@ -706,11 +849,19 @@ $('daSalvar').addEventListener('click', async () => {
 });
 
 $('daExcluir').addEventListener('click', async () => {
-  if (!confirm(`Excluir ${autAtual.nome} da rede? Os clientes já encaminhados a ele ficam sem autorizado.`)) return;
-  const { error } = await sb.from('autorizados').delete().eq('id', autAtual.id);
+  if (!confirm(`Mover ${autAtual.nome} para a lixeira?`)) return;
+  const { error } = await sb.from('autorizados').update({ excluido_em: new Date().toISOString(), excluido_por: USER.id }).eq('id', autAtual.id);
   if (error) { $('daMsg').textContent = error.message; $('daMsg').classList.add('on'); return; }
-  fechar(); await carregarAutorizados(); await carregarLeads();
+  fechar(); await carregarAutorizados(); await carregarLeads(); carregarLixeira();
 });
+
+/* WhatsApp do autorizado: aceita (69) 99999-9999 ou com 55; grava 55 + DDD + número (formato do wa.me) */
+function zapAutorizado(v) {
+  let d = String(v ?? '').replace(/\D/g, '').replace(/^0+/, '');
+  if (!d) return null;
+  if (d.length === 10 || d.length === 11) d = '55' + d;
+  return d;
+}
 
 /* ================= CSV ================= */
 $('btnCsv').addEventListener('click', () => {
